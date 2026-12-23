@@ -1,0 +1,6 @@
+.godot/
+*.translation
+export/
+*.avi
+*.mp4
+.DS_Store
