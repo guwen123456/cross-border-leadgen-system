@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AETHER · 全球商业情报指挥中心</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark">AE</span>
+        <div>
+          <div class="brand-name">AETHER</div>
+          <div class="brand-sub">PUBLIC-SOURCE COMMERCIAL INTELLIGENCE</div>
+        </div>
+      </div>
+      <div class="status-strip" id="statusStrip">
+        <div><span>对象</span><b id="statEntities">暂无数据</b></div>
+        <div><span>公开信号</span><b id="statSignals">暂无数据</b></div>
+        <div><span>已定位</span><b id="statMapped">暂无数据</b></div>
+        <div><span>最近采集</span><b id="statFetched">暂无数据</b></div>
+      </div>
+      <div class="top-actions">
+        <a class="ghost" href="/picklens/" target="_blank" rel="noopener">PickLens</a>
+        <button id="ingestBtn" type="button">采集公开数据</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="globe-pane">
+        <div class="pane-label">全球分布 · 仅显示已采集对象</div>
+        <canvas id="globe"></canvas>
+        <div class="legend">
+          <span><i class="dot company"></i>公开企业档案</span>
+          <span><i class="dot buyer"></i>公共采购方</span>
+          <span>国家级定位会单独标明。同一国家的重叠点会展开显示，展开位置不是总部坐标</span>
+        </div>
+        <div class="empty-globe" id="emptyGlobe">暂无数据。采集 Wikidata 与 TED 后，地球才会出现真实对象。</div>
+      </section>
+
+      <aside class="side">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>今日优先跟进</h2>
+            <span id="recMeta">暂无数据</span>
+          </div>
+          <div id="recommendList" class="list empty">暂无数据</div>
+        </section>
+        <section class="panel grow">
+          <div class="panel-head">
+            <h2>对象档案</h2>
+            <span id="entityKind">未选择</span>
+          </div>
+          <div id="dossier" class="dossier empty">在地球或推荐列表中选择一个对象。没有采集结果时不会生成虚构客户。</div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="lower">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>商机信号</h2>
+          <span>TED 公开招标原文</span>
+        </div>
+        <div id="signalList" class="list empty">暂无数据</div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>证据与边界</h2>
+          <span>事实 / 推断分列</span>
+        </div>
+        <div class="notes">
+          <p>每条情报保留来源链接、发布时间（如有）和采集时间。AI 或规则推断会单独标记，不写成客观事实。</p>
+          <p>采购需求只在出现公开招标原文时展示；企业未公开需求时显示「暂无数据」。</p>
+          <p>开发信只生成草稿，必须人工审核。系统不自动发送。</p>
+        </div>
+      </section>
+    </section>
+
+    <footer class="command">
+      <div class="cmd-log" id="cmdLog">自然语言控制已就绪。可输入：采集数据、今日推荐、显示信号、调查 MediaMarkt、筛选 德国。</div>
+      <form id="cmdForm">
+        <input id="cmdInput" autocomplete="off" placeholder="输入指令，例如：今日推荐最值得联系的客户">
+        <button type="submit">执行</button>
+      </form>
+    </footer>
+  </div>
+  <script src="/vendor/three.min.js"></script>
+  <script src="/globe.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
