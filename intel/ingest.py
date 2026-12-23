@@ -112,7 +112,7 @@ def ingest_wikidata(conn):
                     "entity_id": entity["id"],
                     "field": "sells_bluetooth_earbuds",
                     "value": "Unknown",
-                    "kind": "fact",
+                    "kind": "system",
                     "source_name": "system",
                     "source_url": record["source_url"],
                     "excerpt": "公开条目未确认是否在售蓝牙耳机，按质量门记为 Unknown，不许猜。",

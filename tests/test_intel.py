@@ -10,6 +10,8 @@ from intel.nlp import handle_command
 from intel.outreach import generate_draft
 from intel.query import catalog_counts, get_entity
 from intel.recommend import daily_recommendations
+from intel.investigate import _names_close
+from intel.notice import classify_notice
 from intel.sources.ted import _pick_text, clean_buyer_name
 
 
@@ -135,7 +137,37 @@ class IntelUnitTests(unittest.TestCase):
         draft = generate_draft(self.conn, "ted-buyer:LT:school")
         self.assertTrue(draft["ok"])
         self.assertIn("Supply of headphones", draft["body"])
-        self.assertIn("Consumer audio", draft["subject"])
+        self.assertIn("not a bid", draft["body"])
+        self.assertIn("Public notice", draft["subject"])
+
+    def test_secondary_audio_lot_is_not_scored_as_headphone_purchase(self):
+        classified = classify_notice(
+            "Czechia – Desktop computer – classroom equipment",
+            ["30213300", "30213100", "32342200"],
+        )
+        self.assertEqual(classified["relevance"], "secondary")
+        self.assertEqual(classified["subject"], "Desktop computer")
+        scored = score_entity(
+            {"kind": "public_buyer", "country_code": "CZ"},
+            [],
+            [{
+                "title": "Czechia – Desktop computer – classroom equipment",
+                "extra": {"cpv": ["30213300", "32342200"]},
+            }],
+        )
+        self.assertLess(scored["score"], 70)
+        self.assertTrue(any("不能当成耳机采购" in line for line in scored["basis"]))
+
+    def test_short_legal_name_does_not_match_unrelated_longer_name(self):
+        self.assertFalse(_names_close("Allo", "ALLO NETTOYAGE"))
+        self.assertTrue(_names_close("MediaMarkt", "MediaMarkt"))
+
+    def test_audio_subject_is_distinguished_from_secondary_lot(self):
+        classified = classify_notice(
+            "Sweden – Sound equipment – professional audio framework",
+            ["32342410", "32342400"],
+        )
+        self.assertEqual(classified["relevance"], "audio")
 
     def test_command_help_and_empty_recommend(self):
         help_result = handle_command(self.conn, "帮助")

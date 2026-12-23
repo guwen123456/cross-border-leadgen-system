@@ -1,6 +1,7 @@
 import json
 
 from intel.db import row_to_dict
+from intel.notice import classify_notice
 from intel.scoring import score_entity, signal_is_open
 
 
@@ -17,7 +18,20 @@ def list_entities(conn, country=None, q=None, kind=None):
         sql += " AND name LIKE ?"
         params.append(f"%{q}%")
     sql += " ORDER BY name"
-    return [row_to_dict(r) for r in conn.execute(sql, params).fetchall()]
+    items = []
+    for row in conn.execute(sql, params).fetchall():
+        item = row_to_dict(row)
+        source = conn.execute(
+            """
+            SELECT source_url FROM facts
+            WHERE entity_id=? AND source_url IS NOT NULL AND source_url != ''
+            ORDER BY id LIMIT 1
+            """,
+            (item["id"],),
+        ).fetchone()
+        item["source_url"] = source["source_url"] if source else item.get("website")
+        items.append(item)
+    return items
 
 
 def get_entity(conn, entity_id):
@@ -54,6 +68,7 @@ def list_signals(conn, entity_id=None, open_only=False):
         item = row_to_dict(row)
         extra = item.pop("extra_json", None)
         item["extra"] = json.loads(extra) if extra else {}
+        item["classification"] = classify_notice(item.get("title"), item["extra"].get("cpv"))
         item["open"] = signal_is_open(item)
         if open_only and not item["open"]:
             continue

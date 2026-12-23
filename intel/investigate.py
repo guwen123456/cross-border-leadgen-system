@@ -13,7 +13,12 @@ def _names_close(left, right):
     a, b = _norm_name(left), _norm_name(right)
     if not a or not b:
         return False
-    return a in b or b in a
+    if a == b:
+        return True
+    shorter, longer = (a, b) if len(a) <= len(b) else (b, a)
+    if len(shorter) < 8:
+        return False
+    return shorter in longer and (len(shorter) / len(longer)) >= 0.75
 
 
 def _facts(conn, entity_id):
@@ -149,9 +154,19 @@ def investigate(conn, entity_id):
             )
 
     try:
+        conn.execute(
+            "DELETE FROM facts WHERE entity_id=? AND field IN ('lei', 'legal_city')",
+            (entity_id,),
+        )
+        entity_country = (entity.get("country_code") or "").upper()
         matches = [
             item for item in gleif.search_legal_name(entity["name"])
             if _names_close(entity["name"], item.get("legal_name"))
+            and (
+                not entity_country
+                or not item.get("country_code")
+                or item.get("country_code") == entity_country
+            )
         ]
         if matches:
             top = matches[0]
@@ -270,7 +285,7 @@ def investigate(conn, entity_id):
             "entity_id": entity_id,
             "field": "procurement_need",
             "value": "暂无数据" if entity["kind"] != "public_buyer" else "见公开招标信号",
-            "kind": "fact",
+            "kind": "system",
             "source_name": "system",
             "source_url": entity.get("website") or entity.get("location_source_url"),
             "fetched_at": fetched_at,

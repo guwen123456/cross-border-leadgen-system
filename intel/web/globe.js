@@ -20,7 +20,7 @@
     this.prev = { x: 0, y: 0 };
     this.yaw = 0.6;
     this.pitch = 0.25;
-    this.distance = 3.15;
+    this.distance = 3.35;
     this._init();
   }
 
@@ -141,24 +141,67 @@
     this.group.add(lines);
   };
 
+  function spreadEntities(entities) {
+    const groups = {};
+    (entities || []).forEach(function (entity) {
+      if (entity.lat == null || entity.lng == null) return;
+      const key = entity.lat.toFixed(3) + "," + entity.lng.toFixed(3);
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(entity);
+    });
+    const placed = [];
+    Object.keys(groups).forEach(function (key) {
+      const group = groups[key].slice().sort(function (a, b) {
+        return String(a.id).localeCompare(String(b.id));
+      });
+      group.forEach(function (entity, index) {
+        const copy = {};
+        Object.keys(entity).forEach(function (field) { copy[field] = entity[field]; });
+        copy.displayLat = entity.lat;
+        copy.displayLng = entity.lng;
+        if (group.length > 1) {
+          const radius = Math.min(3.2, 0.7 + Math.sqrt(group.length) * 0.42);
+          const angle = (Math.PI * 2 * index) / group.length;
+          const latScale = Math.max(0.35, Math.cos(entity.lat * Math.PI / 180));
+          copy.displayLat = entity.lat + Math.cos(angle) * radius;
+          copy.displayLng = entity.lng + Math.sin(angle) * radius / latScale;
+          copy.displaySpread = true;
+        }
+        placed.push(copy);
+      });
+    });
+    return placed;
+  }
+
   Globe.prototype.setEntities = function (entities) {
     const self = this;
     this.entities = entities || [];
     this.markers.forEach(function (marker) { self.group.remove(marker); });
     this.markers = [];
-    this.entities.forEach(function (entity) {
-      if (entity.lat == null || entity.lng == null) return;
+    const placed = spreadEntities(this.entities);
+    let lonSum = 0;
+    let latSum = 0;
+    placed.forEach(function (entity) {
       const color = entity.kind === "public_buyer" ? 0xd7b56d : 0x7fd0c8;
       const marker = new THREE.Mesh(
-        new THREE.SphereGeometry(entity.kind === "public_buyer" ? 0.018 : 0.014, 12, 12),
+        new THREE.SphereGeometry(entity.kind === "public_buyer" ? 0.016 : 0.013, 12, 12),
         new THREE.MeshBasicMaterial({ color: color })
       );
-      const pos = lonLatToVec(entity.lng, entity.lat, 1.02);
+      const pos = lonLatToVec(entity.displayLng, entity.displayLat, 1.02);
       marker.position.copy(pos);
       marker.userData = entity;
       self.group.add(marker);
       self.markers.push(marker);
+      lonSum += entity.lng;
+      latSum += entity.lat;
     });
+    if (placed.length && !this._oriented) {
+      const meanLon = lonSum / placed.length;
+      const meanLat = latSum / placed.length;
+      this.yaw = -(meanLon + 90) * Math.PI / 180;
+      this.pitch = Math.max(-0.45, Math.min(0.45, meanLat * Math.PI / 180 * 0.35));
+      this._oriented = true;
+    }
   };
 
   Globe.prototype.select = function (id) {
@@ -190,7 +233,7 @@
 
   Globe.prototype._tick = function () {
     const self = this;
-    if (!this.dragging) this.yaw += 0.0007;
+    if (!this.dragging) this.yaw += 0.00025;
     this.group.rotation.y = this.yaw;
     this.group.rotation.x = this.pitch;
     this.camera.position.set(0, 0, this.distance);
