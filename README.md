@@ -3,6 +3,10 @@
 > 一套已经在实战中跑过的海外买家开发系统：采集 → 核验打分 → 质量门 → 个性化开发信 → 分波跟进。
 > 开源的是**系统、模板和方法论**；真实客户名单是商业资产，不在本仓库内（样例数据全部为虚构）。
 
+**[免费自查买家表](https://export-buyer-sample.orangedot512.chatgpt.site/audit)** · **[查看 5 家蓝牙耳机渠道的核验样例](https://export-buyer-sample.orangedot512.chatgpt.site/#sample)** · [试点包与联系入口](https://export-buyer-sample.orangedot512.chatgpt.site/#offer)
+
+自查工具在浏览器本地处理 CSV 或粘贴的表格，可标出同域名记录和缺少的来源。站外样例使用企业官网的公开信息，展示如何区分供应商申请、采购转接和普通咨询。商品上架不代表企业正在采购。
+
 ## 核心理念：买家先行
 
 先找工厂比价、再拿价格找买家，是最常见的弯路 —— 买家对价格的了解不比你少。
